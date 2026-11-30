@@ -2,6 +2,7 @@ import { useContext, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import service from "../services/index.services";
 import calculateBuild from "../utils/calculateBuild";
+import StatsChart from "../components/StatsChart";
 import { AuthContext } from "../context/auth.context";
 
 const categories = [
@@ -200,7 +201,9 @@ function ConfiguratorPage() {
             <td>{calculated.stats.weight} kg</td>
           </tr>
         </tbody>
+        
       </table>
+      <StatsChart original={car.baseStats} build={calculated.stats} />
 
       <p>Precio de las piezas: {calculated.totalPrice} €</p>
       <p>Originalidad: {calculated.originality} / 100</p>

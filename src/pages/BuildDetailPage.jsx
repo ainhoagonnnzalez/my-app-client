@@ -2,6 +2,7 @@ import { useContext, useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import service from "../services/index.services";
 import { AuthContext } from "../context/auth.context";
+import StatsChart from "../components/StatsChart";
 
 function BuildDetailPage() {
   const [build, setBuild] = useState(null);
@@ -22,7 +23,7 @@ function BuildDetailPage() {
     getComments();
   }, [buildId]);
 
-  // ----- Build -----
+  // Build 
 
   const getBuild = async () => {
     try {
@@ -49,7 +50,7 @@ function BuildDetailPage() {
     }
   };
 
-  // ----- Comentarios -----
+  // Comentarios 
 
   const getComments = async () => {
     try {
@@ -175,12 +176,13 @@ function BuildDetailPage() {
           </tr>
         </tbody>
       </table>
+      <StatsChart original={build.car.baseStats} build={build.stats} />
 
       <p>Precio de las piezas: {build.totalPrice} €</p>
       <p>Originalidad: {build.originality} / 100</p>
       <p>Valor estimado: {build.estimatedValue} €</p>
 
-      {/* ----- Comentarios ----- */}
+      
       <h3>Comentarios ({comments.length})</h3>
 
       {comments.length === 0 && <p>Todavía no hay comentarios.</p>}
