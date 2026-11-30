@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useContext, useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import service from "../services/index.services";
 import calculateBuild from "../utils/calculateBuild";
+import { AuthContext } from "../context/auth.context";
 
 const categories = [
   { key: "paint", label: "Pintura" },
@@ -21,34 +22,67 @@ function ConfiguratorPage() {
   const [errors, setErrors] = useState([]);
 
   const navigate = useNavigate();
+  const { buildId } = useParams();
+  const { loggedUser } = useContext(AuthContext);
+
+  // Si en la URL hay un buildId, estamos editando
+  const isEditing = buildId !== undefined;
 
   useEffect(() => {
-    getCarAndParts();
-  }, []);
+    getData();
+  }, [buildId]);
 
-  const getCarAndParts = async () => {
+  const getData = async () => {
     try {
-      // 1. Pedimos los coches activos y cogemos el primero
-      const carsResponse = await service.get("/cars");
-      const firstCar = carsResponse.data[0];
+      let baseCar;
+      let build = null;
 
-      // 2. Pedimos las piezas de ese coche
-      const partsResponse = await service.get(`/cars/${firstCar._id}/parts`);
+      if (isEditing) {
+        // Editar: cargamos la build y usamos su coche
+        const buildResponse = await service.get(`/builds/${buildId}`);
+        build = buildResponse.data;
 
-      // 3. Lo guardamos en los estados
-      setCar(firstCar);
+        // Solo la dueña puede editarla
+        if (build.owner._id !== loggedUser._id) {
+          navigate(`/builds/${buildId}`);
+          return;
+        }
+
+        baseCar = build.car;
+      } else {
+        // Crear: cogemos el primer coche activo
+        const carsResponse = await service.get("/cars");
+        baseCar = carsResponse.data[0];
+      }
+
+      const partsResponse = await service.get(`/cars/${baseCar._id}/parts`);
+
+      setCar(baseCar);
       setParts(partsResponse.data);
 
-      // 4. Por defecto, elegimos la primera pieza de cada categoría
       const initialSelection = {};
-      categories.forEach((category) => {
-        const firstPart = partsResponse.data.find((part) => {
-          return part.category === category.key;
-        });
-        initialSelection[category.key] = firstPart._id;
-      });
-      setSelectedParts(initialSelection);
 
+      if (build) {
+        // Editar: marcamos las piezas que ya tenía la build
+        build.parts.forEach((part) => {
+          initialSelection[part.category] = part._id;
+        });
+        setName(build.name);
+        setIsPublic(build.isPublic);
+      } else {
+        // Crear: la primera pieza de cada categoría
+        categories.forEach((category) => {
+          const firstPart = partsResponse.data.find((part) => {
+            return part.category === category.key;
+          });
+          initialSelection[category.key] = firstPart._id;
+        });
+        setName("");
+        setIsPublic(true);
+      }
+
+      setSelectedParts(initialSelection);
+      setErrors([]);
       setIsLoading(false);
     } catch (error) {
       console.log(error);
@@ -56,23 +90,25 @@ function ConfiguratorPage() {
     }
   };
 
-  // Elegir una pieza: copiamos lo elegido y cambiamos solo esa categoría
   const handleSelectPart = (categoryKey, partId) => {
     setSelectedParts({ ...selectedParts, [categoryKey]: partId });
   };
 
-  // Guardar la build en el backend
   const handleSave = async () => {
-    const newBuild = {
+    const buildData = {
       name: name,
-      car: car._id,
       parts: Object.values(selectedParts),
       isPublic: isPublic,
     };
 
     try {
-      const response = await service.post("/builds", newBuild);
-      navigate(`/builds/${response.data._id}`);
+      if (isEditing) {
+        await service.put(`/builds/${buildId}`, buildData);
+        navigate(`/builds/${buildId}`);
+      } else {
+        const response = await service.post("/builds", { ...buildData, car: car._id });
+        navigate(`/builds/${response.data._id}`);
+      }
     } catch (error) {
       console.log(error);
       if (error.response && error.response.status === 400) {
@@ -91,20 +127,17 @@ function ConfiguratorPage() {
     return <h2>Cargando...</h2>;
   }
 
-  // Los ids de las piezas elegidas
   const selectedIds = Object.values(selectedParts);
 
-  // Las piezas completas que corresponden a esos ids
   const chosenParts = parts.filter((part) => {
     return selectedIds.includes(part._id);
   });
 
-  // Los números de la build (vista previa; el backend vuelve a calcularlos al guardar)
   const calculated = calculateBuild(car, chosenParts);
 
   return (
     <div>
-      <h1>Configurador</h1>
+      <h1>{isEditing ? "Editar build" : "Configurador"}</h1>
       <h2>
         {car.brand} {car.model} ({car.year})
       </h2>
@@ -201,7 +234,9 @@ function ConfiguratorPage() {
         </ul>
       )}
 
-      <button onClick={handleSave}>Guardar build</button>
+      <button onClick={handleSave}>
+        {isEditing ? "Guardar cambios" : "Guardar build"}
+      </button>
     </div>
   );
 }
