@@ -21,8 +21,9 @@ function HomePage() {
 
   return (
     <div>
-      <h1>GARAJE</h1>
+      <h1>PATINA</h1>
       <p>Restaura o modifica un clásico pieza a pieza.</p>
+      <p>¿Conservas su historia o lo modernizas? Cada decisión cambia sus prestaciones, su originalidad y su valor.</p>
 
       <Link to="/builds/new">Empieza tu build</Link>
       <Link to="/gallery">Ver la galería</Link>
