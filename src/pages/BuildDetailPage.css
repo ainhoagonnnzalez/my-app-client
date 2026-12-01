@@ -1,0 +1,166 @@
+/* ========== ESCENA ========== */
+.detalle-escena {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  padding: 40px 16px 20px;
+}
+
+.detalle-fondo-nombre {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -60%);
+  font-family: var(--fuente-titulos);
+  font-size: 3rem;
+  color: var(--color-borde);
+  white-space: nowrap;
+  margin: 0;
+}
+
+.detalle-coche {
+  position: relative;            /* para que quede por encima del nombre */
+  width: 100%;
+  max-width: 900px;
+  filter: drop-shadow(0 20px 15px rgba(28, 27, 25, 0.15));
+}
+
+/* ========== CABECERA ========== */
+.detalle-cabecera {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 0;
+}
+
+.detalle-cabecera p {
+  margin-bottom: 4px;
+}
+
+.detalle-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.detalle-precio-numero {
+  font-family: var(--fuente-titulos);
+  font-size: 1.6rem;
+}
+
+/* ========== BOTONES DEL DUEÑO ========== */
+.detalle-acciones {
+  display: flex;
+  gap: 8px;
+  padding-top: 0;
+}
+
+/* ========== TARJETAS ========== */
+.detalle-tarjetas {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 0;
+}
+
+/* Lista de piezas: categoría a la izquierda, nombre a la derecha */
+.detalle-piezas {
+  list-style: none;
+}
+
+.detalle-piezas li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-borde);
+  font-size: 0.9rem;
+}
+
+/* ========== COMENTARIOS ========== */
+.detalle-form-comentario {
+  margin-bottom: 24px;
+}
+
+.detalle-form-comentario button {
+  align-self: flex-end;          /* botón a la derecha */
+}
+
+.comentario {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.comentario-cabecera {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 0.9rem;
+}
+
+.comentario p {
+  margin-bottom: 6px;
+}
+
+.comentario-editando {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.comentario-acciones {
+  display: flex;
+  gap: 16px;
+}
+
+/* Botones que parecen enlaces (Editar, Borrar, Guardar…) */
+.boton-texto {
+  background-color: transparent;
+  color: var(--color-texto-suave);
+  border: none;
+  padding: 0;
+  font-size: 0.8rem;
+  text-decoration: underline;
+}
+
+.boton-texto:hover {
+  background-color: transparent;
+  color: var(--color-acento);
+}
+
+/* ========== PANTALLAS GRANDES ========== */
+@media (min-width: 768px) {
+  .detalle-escena {
+    padding: 60px 32px 30px;
+  }
+
+  .detalle-fondo-nombre {
+    font-size: 7rem;
+  }
+
+  .detalle-cabecera {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .detalle-precio {
+    text-align: right;
+  }
+
+  /* Piezas y ficha de dos en dos; el gráfico ocupa toda la fila */
+  .detalle-tarjetas {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .detalle-tarjetas .tarjeta {
+    width: calc(50% - 8px);
+  }
+
+  .detalle-tarjetas .detalle-grafico {
+    width: 100%;
+  }
+}

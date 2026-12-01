@@ -1,14 +1,18 @@
 import { Link } from "react-router-dom";
+import "./StatusPage.css";
 
 function NotFoundPage() {
   return (
-    <div>
-      <h1>404</h1>
-      <h2>Esta página no existe</h2>
-      <p>Puede que la build se haya borrado o que la dirección esté mal escrita.</p>
-
-      <Link to="/">Volver al inicio</Link>
-      <Link to="/gallery">Ir a la galería</Link>
+    <div className="estado">
+      <p className="estado-fondo">404</p>
+      <h1>Esta página no existe</h1>
+      <p className="texto-suave">
+        Puede que el enlace esté mal escrito o que la build se haya borrado.
+      </p>
+      <div className="estado-botones">
+        <Link to="/" className="boton-link">Volver al inicio</Link>
+        <Link to="/gallery" className="boton-link boton-link-claro">Ver la galería</Link>
+      </div>
     </div>
   );
 }

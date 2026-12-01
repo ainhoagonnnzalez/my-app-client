@@ -1,0 +1,67 @@
+/* Título y botón "Nueva build" */
+.mis-builds-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.mis-builds-cabecera p {
+  margin-bottom: 4px;
+}
+
+/* Tarjeta cuando no hay builds */
+.mis-builds-vacio {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+/* Lista */
+.mis-builds-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Cada bloque: tarjeta + botones */
+.mis-builds-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Botones debajo de la tarjeta */
+.mis-builds-acciones {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.mis-builds-acciones .boton-link,
+.mis-builds-acciones button {
+  padding: 6px 16px;
+  font-size: 0.8rem;
+}
+
+/* Etiqueta "Privada", empujada a la izquierda */
+.mis-builds-privada {
+  margin-right: auto;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--color-texto-suave);
+}
+
+/* Pantallas grandes: tres bloques por fila */
+@media (min-width: 768px) {
+  .mis-builds-lista {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .mis-builds-item {
+    width: calc(33.333% - 16px);
+  }
+}

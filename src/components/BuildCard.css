@@ -1,0 +1,93 @@
+/* Tarjeta completa */
+.build-card {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-superficie);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  overflow: hidden;              /* la imagen respeta las esquinas redondeadas */
+  color: var(--color-texto);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+/* Al pasar el ratón la tarjeta sube un poco */
+.build-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 30px rgba(28, 27, 25, 0.1);
+  color: var(--color-texto);
+}
+
+/* Zona de la foto con un degradado beige suave */
+.build-card-imagen {
+  background: linear-gradient(#f4f0ea, #e6dfd4);
+  padding: 24px 16px;
+}
+
+.build-card-imagen img {
+  width: 100%;
+  filter: drop-shadow(0 10px 8px rgba(28, 27, 25, 0.15));
+  transition: transform 0.4s;
+}
+
+/* Al pasar el ratón por la tarjeta, el coche crece un poco */
+.build-card:hover .build-card-imagen img {
+  transform: scale(1.05);
+}
+
+/* Parte de texto */
+.build-card-info {
+  padding: 16px 20px 20px;
+}
+
+.build-card-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.build-card h3 {
+  font-size: 0.95rem;
+  margin-bottom: 4px;
+}
+
+/* Etiqueta Purista / Restomod */
+.etiqueta {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;           /* que no se parta en dos líneas */
+}
+
+.etiqueta-purista {
+  background-color: #e3ebe4;
+  color: #1b4d3e;
+}
+
+.etiqueta-restomod {
+  background-color: #f3e1e3;
+  color: var(--color-acento);
+}
+
+/* Los tres datos en fila */
+.build-card-datos {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--color-borde);
+  margin-top: 12px;
+  padding-top: 12px;
+}
+
+.build-card-datos p {
+  margin: 0;
+}
+
+.build-card-datos .texto-suave {
+  font-size: 0.75rem;
+}
+
+.build-card-autor {
+  margin: 12px 0 0;
+}

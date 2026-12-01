@@ -1,31 +1,22 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import service from "../services/index.services";
+import "./AuthPage.css";
 
 function SignupPage() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [errorMessage, setErrorMessage] = useState(null);
+  const [errorMessage, setErrorMessage] = useState("");
 
   const navigate = useNavigate();
 
   const handleSignup = async (event) => {
-    // 1. Evitamos que la página se recargue
     event.preventDefault();
-
-    // 2. Preparamos los datos con los mismos nombres que espera el backend
-    const newUser = {
-      username: username,
-      email: email,
-      password: password,
-    };
+    const newUser = { username, email, password };
 
     try {
-      // 3. Los enviamos a POST /api/auth/signup
       await service.post("/auth/signup", newUser);
-
-      // 4. Si todo va bien, vamos al login
       navigate("/login");
     } catch (error) {
       console.log(error);
@@ -38,34 +29,48 @@ function SignupPage() {
   };
 
   return (
-    <div>
-      <h1>Crear cuenta</h1>
+    <div className="auth-pagina">
+      <div className="tarjeta auth-tarjeta">
+        <h1>Crear cuenta</h1>
+        <p className="texto-suave">Regístrate para empezar a restaurar o modificar tu clásico.</p>
 
-      <form onSubmit={handleSignup}>
-        <label>Nombre de usuario</label>
-        <input
-          type="text"
-          value={username}
-          onChange={(event) => setUsername(event.target.value)}
-        />
+        <form onSubmit={handleSignup}>
+          <label>
+            Nombre de usuario
+            <input
+              type="text"
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
+            />
+          </label>
 
-        <label>Email</label>
-        <input
-          type="email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-        />
+          <label>
+            Email
+            <input
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+            />
+          </label>
 
-        <label>Contraseña</label>
-        <input
-          type="password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-        />
+          <label>
+            Contraseña
+            <input
+              type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
+          </label>
 
-        {errorMessage && <p>{errorMessage}</p>}
-        <button type="submit">Registrarme</button>
-      </form>
+          {errorMessage && <p className="mensaje-error">{errorMessage}</p>}
+
+          <button type="submit">Crear cuenta</button>
+        </form>
+
+        <p className="auth-cambiar">
+          ¿Ya tienes cuenta? <Link to="/login">Inicia sesión</Link>
+        </p>
+      </div>
     </div>
   );
 }

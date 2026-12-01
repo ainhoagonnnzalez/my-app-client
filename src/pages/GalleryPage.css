@@ -1,0 +1,76 @@
+/* Título y buscador */
+.galeria-cabecera {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.galeria-cabecera p {
+  margin-bottom: 4px;
+}
+
+/* Buscador redondeado */
+.galeria-buscador {
+  border-radius: 999px;
+  padding: 10px 18px;
+}
+
+/* Botones de filtro */
+.galeria-filtros {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.filtro {
+  background-color: transparent;
+  color: var(--color-texto-suave);
+  border: 1px solid var(--color-borde);
+  padding: 6px 16px;
+  font-size: 0.85rem;
+}
+
+.filtro:hover {
+  background-color: transparent;
+  color: var(--color-texto);
+  border-color: var(--color-texto);
+}
+
+.filtro-activo,
+.filtro-activo:hover {
+  background-color: var(--color-texto);
+  color: var(--color-superficie);
+  border-color: var(--color-texto);
+}
+
+/* Lista de tarjetas: en móvil una debajo de otra */
+.galeria-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Pantallas grandes */
+@media (min-width: 768px) {
+  /* Título a la izquierda y buscador a la derecha */
+  .galeria-cabecera {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .galeria-buscador {
+    max-width: 320px;
+  }
+
+  /* Tres tarjetas por fila */
+  .galeria-lista {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .galeria-lista > * {
+    width: calc(33.333% - 11px);
+  }
+}

@@ -1,0 +1,52 @@
+/* Página centrada */
+.estado {
+  position: relative;
+  overflow: hidden;
+  min-height: 60vh;              /* 60% de la altura de la pantalla */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 40px 16px;
+}
+
+/* Número gigante y claro detrás del texto */
+.estado-fondo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--fuente-titulos);
+  font-size: 8rem;
+  color: var(--color-borde);
+  margin: 0;
+  z-index: -1;                   /* por detrás del resto */
+}
+
+.estado h1 {
+  font-size: 1.5rem;
+  margin-bottom: 12px;
+}
+
+.estado .texto-suave {
+  max-width: 420px;
+  margin-bottom: 24px;
+}
+
+.estado-botones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+@media (min-width: 768px) {
+  .estado-fondo {
+    font-size: 16rem;
+  }
+
+  .estado h1 {
+    font-size: 2rem;
+  }
+}

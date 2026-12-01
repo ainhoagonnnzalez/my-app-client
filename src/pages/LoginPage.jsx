@@ -1,35 +1,24 @@
 import { useContext, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import service from "../services/index.services";
 import { AuthContext } from "../context/auth.context";
+import "./AuthPage.css";
 
 function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [errorMessage, setErrorMessage] = useState(null);
+  const [errorMessage, setErrorMessage] = useState("");
 
-  const navigate = useNavigate();
   const { authenticateUser } = useContext(AuthContext);
+  const navigate = useNavigate();
 
   const handleLogin = async (event) => {
     event.preventDefault();
 
-    const userCredentials = {
-      email: email,
-      password: password,
-    };
-
     try {
-      // 1. Enviamos los datos al backend
-      const response = await service.post("/auth/login", userCredentials);
-
-      // 2. Guardamos la pulsera en el navegador
+      const response = await service.post("/auth/login", { email, password });
       localStorage.setItem("authToken", response.data.authToken);
-
-      // 3. Avisamos a la pizarra para que apunte quién ha entrado
       await authenticateUser();
-
-      // 4. La llevamos a la página principal
       navigate("/");
     } catch (error) {
       console.log(error);
@@ -40,29 +29,41 @@ function LoginPage() {
       }
     }
   };
+
   return (
-    <div>
-      <h1>Iniciar sesión</h1>
+    <div className="auth-pagina">
+      <div className="tarjeta auth-tarjeta">
+        <h1>Iniciar sesión</h1>
+        <p className="texto-suave">Entra para guardar y editar tus builds.</p>
 
-      <form onSubmit={handleLogin}>
-        <label>Email</label>
-        <input
-          type="email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-        />
+        <form onSubmit={handleLogin}>
+          <label>
+            Email
+            <input
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+            />
+          </label>
 
-        <label>Contraseña</label>
-        <input
-          type="password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-        />
+          <label>
+            Contraseña
+            <input
+              type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
+          </label>
 
-        {errorMessage && <p>{errorMessage}</p>}
+          {errorMessage && <p className="mensaje-error">{errorMessage}</p>}
 
-        <button type="submit">Entrar</button>
-      </form>
+          <button type="submit">Entrar</button>
+        </form>
+
+        <p className="auth-cambiar">
+          ¿No tienes cuenta? <Link to="/signup">Regístrate</Link>
+        </p>
+      </div>
     </div>
   );
 }

@@ -1,34 +1,44 @@
 import { useContext, useEffect, useState } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import service from "../services/index.services";
-import { AuthContext } from "../context/auth.context";
 import StatsChart from "../components/StatsChart";
+import { AuthContext } from "../context/auth.context";
+import "./BuildDetailPage.css";
+
+// Nombre en español de cada categoría de pieza
+const categoryLabels = {
+  paint: "Pintura",
+  finish: "Acabado",
+  wheels: "Llantas",
+  wheelColor: "Color de llantas",
+  engine: "Motor",
+  brakes: "Frenos",
+  suspension: "Suspensión",
+  exhaust: "Escape",
+  detail: "Detalles",
+};
 
 function BuildDetailPage() {
-  const [build, setBuild] = useState(null);
-  const [comments, setComments] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-
-  const [newCommentText, setNewCommentText] = useState("");
-  const [commentError, setCommentError] = useState(null);
-  const [editingCommentId, setEditingCommentId] = useState(null);
-  const [editingText, setEditingText] = useState("");
-
   const { buildId } = useParams();
   const navigate = useNavigate();
   const { loggedUser } = useContext(AuthContext);
 
+  const [build, setBuild] = useState(null);
+  const [comments, setComments] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [newComment, setNewComment] = useState("");
+  const [editingCommentId, setEditingCommentId] = useState(null);
+  const [editingText, setEditingText] = useState("");
+
   useEffect(() => {
-    getBuild();
-    getComments();
+    getData();
   }, [buildId]);
 
-  // Build 
-
-  const getBuild = async () => {
+  const getData = async () => {
     try {
-      const response = await service.get(`/builds/${buildId}`);
-      setBuild(response.data);
+      const buildResponse = await service.get(`/builds/${buildId}`);
+      setBuild(buildResponse.data);
+      await getComments();
       setIsLoading(false);
     } catch (error) {
       console.log(error);
@@ -40,6 +50,12 @@ function BuildDetailPage() {
     }
   };
 
+  const getComments = async () => {
+    const response = await service.get("/comments", { params: { build: buildId } });
+    setComments(response.data);
+  };
+
+  // ---------- BUILD ----------
   const handleDeleteBuild = async () => {
     try {
       await service.delete(`/builds/${buildId}`);
@@ -50,32 +66,18 @@ function BuildDetailPage() {
     }
   };
 
-  // Comentarios 
-
-  const getComments = async () => {
-    try {
-      const response = await service.get(`/comments?build=${buildId}`);
-      setComments(response.data);
-    } catch (error) {
-      console.log(error);
-    }
-  };
-
+  // ---------- COMENTARIOS ----------
   const handleCreateComment = async (event) => {
     event.preventDefault();
+    if (newComment.trim() === "") return; // no mandamos comentarios vacíos
 
     try {
-      await service.post("/comments", { text: newCommentText, build: buildId });
-      setNewCommentText("");
-      setCommentError(null);
+      await service.post("/comments", { text: newComment, build: buildId });
+      setNewComment("");
       getComments();
     } catch (error) {
       console.log(error);
-      if (error.response && error.response.status === 400) {
-        setCommentError(error.response.data.message);
-      } else {
-        navigate("/error");
-      }
+      navigate("/error");
     }
   };
 
@@ -84,15 +86,13 @@ function BuildDetailPage() {
     setEditingText(comment.text);
   };
 
-  const handleCancelEdit = () => {
-    setEditingCommentId(null);
-    setEditingText("");
-  };
-
   const handleUpdateComment = async (commentId) => {
+    if (editingText.trim() === "") return;
+
     try {
       await service.put(`/comments/${commentId}`, { text: editingText });
-      handleCancelEdit();
+      setEditingCommentId(null);
+      setEditingText("");
       getComments();
     } catch (error) {
       console.log(error);
@@ -111,131 +111,189 @@ function BuildDetailPage() {
   };
 
   if (isLoading) {
-    return <h2>Cargando...</h2>;
+    return <p className="contenedor">Cargando...</p>;
   }
 
-  const isOwner = loggedUser && loggedUser._id === build.owner._id;
+  // Datos que calculamos una vez cargada la build
+  const isOwner = loggedUser && build.owner._id === loggedUser._id;
   const isAdmin = loggedUser && loggedUser.role === "admin";
+  const paint = build.parts.find((part) => part.category === "paint");
+  const image = paint && paint.image ? paint.image : "/images/cars/mustang-rojo.webp";
 
   return (
-    <div>
-      <h1>{build.name}</h1>
-      <h2>
-        {build.car.brand} {build.car.model} ({build.car.year})
-      </h2>
-      <p>Creada por: {build.owner.username}</p>
-      <p>Tipo: {build.type === "purist" ? "Purista" : "Restomod"}</p>
+    <div className="detalle">
+      {/* ESCENA */}
+      <section className="detalle-escena">
+        <p className="detalle-fondo-nombre">{build.car.model}</p>
+        <img src={image} alt={build.name} className="detalle-coche" />
+      </section>
 
-      {isOwner && (
+      {/* CABECERA */}
+      <section className="contenedor detalle-cabecera">
         <div>
-          <Link to={`/builds/${build._id}/edit`}>Editar</Link>
-          <button onClick={handleDeleteBuild}>Borrar</button>
+          <p className="texto-suave">
+            {build.car.brand} {build.car.model} · {build.car.year}
+          </p>
+          <h1>{build.name}</h1>
+          <div className="detalle-meta">
+            <span className={build.type === "purist" ? "etiqueta etiqueta-purista" : "etiqueta etiqueta-restomod"}>
+              {build.type === "purist" ? "Purista" : "Restomod"}
+            </span>
+            {build.owner && <span className="texto-suave">Por {build.owner.username}</span>}
+          </div>
+        </div>
+
+        <div className="detalle-precio">
+          <p className="texto-suave">Valor estimado</p>
+          <p className="detalle-precio-numero">
+            {build.estimatedValue.toLocaleString("es-ES")} <span className="moneda">€</span>
+          </p>
+          <p className="texto-suave">Inversión: {build.totalPrice.toLocaleString("es-ES")} €</p>
+        </div>
+      </section>
+
+      {/* BOTONES DEL DUEÑO */}
+      {isOwner && (
+        <div className="contenedor detalle-acciones">
+          <Link to={`/builds/${build._id}/edit`} className="boton-link boton-link-claro">
+            Editar
+          </Link>
+          <button className="btn-secundario" onClick={handleDeleteBuild}>
+            Borrar
+          </button>
         </div>
       )}
 
-      <h3>Piezas</h3>
-      <ul>
-        {build.parts.map((part) => {
-          return (
-            <li key={part._id}>
-              {part.name} · {part.price} €
-            </li>
-          );
-        })}
-      </ul>
+      {/* TARJETAS */}
+      <section className="contenedor detalle-tarjetas">
+        <div className="tarjeta">
+          <h3>Piezas</h3>
+          <ul className="detalle-piezas">
+            {build.parts.map((part) => (
+              <li key={part._id}>
+                <span className="texto-suave">{categoryLabels[part.category]}</span>
+                <span>{part.name}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
 
-      <h3>Ficha técnica</h3>
-      <table>
-        <thead>
-          <tr>
-            <th></th>
-            <th>Original</th>
-            <th>Esta build</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Potencia</td>
-            <td>{build.car.baseStats.power} CV</td>
-            <td>{build.stats.power} CV</td>
-          </tr>
-          <tr>
-            <td>0-100 km/h</td>
-            <td>{build.car.baseStats.acceleration} s</td>
-            <td>{build.stats.acceleration} s</td>
-          </tr>
-          <tr>
-            <td>Velocidad punta</td>
-            <td>{build.car.baseStats.topSpeed} km/h</td>
-            <td>{build.stats.topSpeed} km/h</td>
-          </tr>
-          <tr>
-            <td>Peso</td>
-            <td>{build.car.baseStats.weight} kg</td>
-            <td>{build.stats.weight} kg</td>
-          </tr>
-        </tbody>
-      </table>
-      <StatsChart original={build.car.baseStats} build={build.stats} />
+        <div className="tarjeta">
+          <h3>Ficha técnica</h3>
+          <table>
+            <thead>
+              <tr>
+                <th></th>
+                <th>Original</th>
+                <th>Esta build</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Potencia</td>
+                <td>{build.car.baseStats.power} CV</td>
+                <td>{build.stats.power} CV</td>
+              </tr>
+              <tr>
+                <td>0-100 km/h</td>
+                <td>{build.car.baseStats.acceleration} s</td>
+                <td>{build.stats.acceleration} s</td>
+              </tr>
+              <tr>
+                <td>Velocidad punta</td>
+                <td>{build.car.baseStats.topSpeed} km/h</td>
+                <td>{build.stats.topSpeed} km/h</td>
+              </tr>
+              <tr>
+                <td>Peso</td>
+                <td>{build.car.baseStats.weight} kg</td>
+                <td>{build.stats.weight} kg</td>
+              </tr>
+              <tr>
+                <td>Originalidad</td>
+                <td>100%</td>
+                <td>{build.originality}%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-      <p>Precio de las piezas: {build.totalPrice} €</p>
-      <p>Originalidad: {build.originality} / 100</p>
-      <p>Valor estimado: {build.estimatedValue} €</p>
+        <div className="tarjeta detalle-grafico">
+          <h3>Original vs esta build</h3>
+          <StatsChart original={build.car.baseStats} build={build.stats} />
+        </div>
+      </section>
 
-      
-      <h3>Comentarios ({comments.length})</h3>
+      {/* COMENTARIOS */}
+      <section className="contenedor">
+        <h2>Comentarios ({comments.length})</h2>
 
-      {comments.length === 0 && <p>Todavía no hay comentarios.</p>}
+        {loggedUser ? (
+          <form onSubmit={handleCreateComment} className="detalle-form-comentario">
+            <textarea
+              rows="3"
+              placeholder="¿Qué te parece esta build?"
+              value={newComment}
+              onChange={(event) => setNewComment(event.target.value)}
+            />
+            <button type="submit">Comentar</button>
+          </form>
+        ) : (
+          <p className="texto-suave">
+            <Link to="/login">Inicia sesión</Link> para dejar un comentario.
+          </p>
+        )}
 
-      {comments.map((comment) => {
-        const isAuthor = loggedUser && loggedUser._id === comment.author._id;
-        const isEditing = editingCommentId === comment._id;
+        <div className="detalle-comentarios">
+          {comments.map((comment) => {
+            const isAuthor = loggedUser && comment.author && comment.author._id === loggedUser._id;
 
-        return (
-          <div key={comment._id}>
-            <strong>{comment.author.username}</strong>
+            return (
+              <div key={comment._id} className="comentario">
+                <div className="comentario-cabecera">
+                  <strong>{comment.author ? comment.author.username : "Usuario eliminado"}</strong>
+                  <span className="texto-suave">
+                    {new Date(comment.createdAt).toLocaleDateString("es-ES")}
+                  </span>
+                </div>
 
-            {isEditing ? (
-              <div>
-                <input
-                  type="text"
-                  value={editingText}
-                  onChange={(event) => setEditingText(event.target.value)}
-                />
-                <button onClick={() => handleUpdateComment(comment._id)}>Guardar</button>
-                <button onClick={handleCancelEdit}>Cancelar</button>
+                {editingCommentId === comment._id ? (
+                  <div className="comentario-editando">
+                    <textarea
+                      rows="2"
+                      value={editingText}
+                      onChange={(event) => setEditingText(event.target.value)}
+                    />
+                    <div className="comentario-acciones">
+                      <button className="boton-texto" onClick={() => handleUpdateComment(comment._id)}>
+                        Guardar
+                      </button>
+                      <button className="boton-texto" onClick={() => setEditingCommentId(null)}>
+                        Cancelar
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <p>{comment.text}</p>
+                )}
+
+                {editingCommentId !== comment._id && (isAuthor || isAdmin) && (
+                  <div className="comentario-acciones">
+                    {isAuthor && (
+                      <button className="boton-texto" onClick={() => handleStartEdit(comment)}>
+                        Editar
+                      </button>
+                    )}
+                    <button className="boton-texto" onClick={() => handleDeleteComment(comment._id)}>
+                      Borrar
+                    </button>
+                  </div>
+                )}
               </div>
-            ) : (
-              <p>{comment.text}</p>
-            )}
-
-            {isAuthor && !isEditing && (
-              <button onClick={() => handleStartEdit(comment)}>Editar</button>
-            )}
-
-            {(isAuthor || isAdmin) && (
-              <button onClick={() => handleDeleteComment(comment._id)}>Borrar</button>
-            )}
-          </div>
-        );
-      })}
-
-      {loggedUser ? (
-        <form onSubmit={handleCreateComment}>
-          <input
-            type="text"
-            placeholder="Escribe un comentario..."
-            value={newCommentText}
-            onChange={(event) => setNewCommentText(event.target.value)}
-          />
-          {commentError && <p>{commentError}</p>}
-          <button type="submit">Comentar</button>
-        </form>
-      ) : (
-        <p>
-          <Link to="/login">Inicia sesión</Link> para comentar.
-        </p>
-      )}
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
 }

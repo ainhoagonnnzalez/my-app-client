@@ -1,0 +1,55 @@
+/* Toda la página: centra la tarjeta */
+.auth-pagina {
+  display: flex;
+  justify-content: center;
+  padding: 40px 16px;
+}
+
+/* La tarjeta con el formulario */
+.auth-tarjeta {
+  width: 100%;
+  max-width: 420px;              /* no se hace más ancha que esto */
+}
+
+.auth-tarjeta h1 {
+  font-size: 1.5rem;
+  margin-bottom: 8px;
+}
+
+.auth-tarjeta .texto-suave {
+  margin-bottom: 24px;
+}
+
+/* Cada etiqueta con su campo debajo */
+.auth-tarjeta label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.auth-tarjeta button {
+  margin-top: 8px;
+}
+
+/* "¿No tienes cuenta? Regístrate" */
+.auth-cambiar {
+  margin-top: 20px;
+  margin-bottom: 0;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--color-texto-suave);
+}
+
+.auth-cambiar a {
+  text-decoration: underline;
+}
+
+@media (min-width: 768px) {
+  .auth-pagina {
+    padding: 80px 32px;
+  }
+
+  .auth-tarjeta {
+    padding: 36px;
+  }
+}

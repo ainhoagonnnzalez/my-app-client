@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import service from "../services/index.services";
 import BuildCard from "../components/BuildCard";
+import "./MyBuildsPage.css";
 
 function MyBuildsPage() {
   const [builds, setBuilds] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -27,37 +27,49 @@ function MyBuildsPage() {
   const handleDelete = async (buildId) => {
     try {
       await service.delete(`/builds/${buildId}`);
-      getMyBuilds();
+      getMyBuilds(); // volvemos a pedir la lista para que desaparezca la borrada
     } catch (error) {
       console.log(error);
       navigate("/error");
     }
   };
 
-  if (isLoading) {
-    return <h2>Cargando...</h2>;
-  }
-
   return (
-    <div>
-      <h1>Mis builds</h1>
+    <div className="contenedor">
+      <div className="mis-builds-cabecera">
+        <div>
+          <p className="texto-suave">Tu garaje</p>
+          <h1>Mis builds</h1>
+        </div>
+        <Link to="/builds/new" className="boton-link">Nueva build</Link>
+      </div>
 
-      {builds.length === 0 && (
-        <p>
-          Todavía no tienes builds. <Link to="/builds/new">Crea la primera</Link>
-        </p>
+      {isLoading && <p>Cargando...</p>}
+
+      {!isLoading && builds.length === 0 && (
+        <div className="tarjeta mis-builds-vacio">
+          <p>Todavía no tienes ninguna build.</p>
+          <Link to="/builds/new" className="boton-link">Crear mi primera build</Link>
+        </div>
       )}
 
-      {builds.map((build) => {
-        return (
-          <div key={build._id}>
+      <div className="mis-builds-lista">
+        {builds.map((build) => (
+          <div key={build._id} className="mis-builds-item">
             <BuildCard build={build} />
-            {!build.isPublic && <p>Privada</p>}
-            <Link to={`/builds/${build._id}/edit`}>Editar</Link>
-            <button onClick={() => handleDelete(build._id)}>Borrar</button>
+
+            <div className="mis-builds-acciones">
+              {!build.isPublic && <span className="mis-builds-privada">Privada</span>}
+              <Link to={`/builds/${build._id}/edit`} className="boton-link boton-link-claro">
+                Editar
+              </Link>
+              <button className="btn-secundario" onClick={() => handleDelete(build._id)}>
+                Borrar
+              </button>
+            </div>
           </div>
-        );
-      })}
+        ))}
+      </div>
     </div>
   );
 }

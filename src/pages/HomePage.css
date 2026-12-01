@@ -1,0 +1,104 @@
+/* ========== PORTADA ========== */
+.home-hero {
+  text-align: center;
+  padding: 40px 16px 0;
+  overflow: hidden;              /* que el coche no se salga al entrar */
+}
+
+.home-hero h1 {
+  font-size: 2.6rem;
+  letter-spacing: 0.25em;
+  margin: 8px 0 16px;
+}
+
+.home-intro {
+  max-width: 560px;
+  margin: 0 auto 24px;
+  color: var(--color-texto-suave);
+}
+
+.home-botones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* El coche entra desde la izquierda al cargar la página */
+.home-coche {
+  max-width: 900px;
+  width: 100%;
+  margin: 32px auto 0;
+  filter: drop-shadow(0 20px 15px rgba(28, 27, 25, 0.15));
+  animation: entrar 1.2s ease-out;
+}
+
+@keyframes entrar {
+  from {
+    opacity: 0;
+    transform: translateX(-80px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ========== EL DILEMA ========== */
+.home-dilema {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Texto pequeño en mayúsculas encima de cada tarjeta */
+.home-etiqueta {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--color-acento);
+  margin-bottom: 8px;
+}
+
+/* ========== ÚLTIMAS BUILDS ========== */
+.home-titulo-builds {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.home-builds {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ========== PANTALLAS GRANDES ========== */
+@media (min-width: 768px) {
+  .home-hero {
+    padding-top: 60px;
+  }
+
+  .home-hero h1 {
+    font-size: 5rem;
+  }
+
+  .home-dilema {
+    flex-direction: row;
+  }
+
+  /* Las dos tarjetas ocupan lo mismo */
+  .home-dilema .tarjeta {
+    flex: 1;
+  }
+
+  .home-builds {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  /* ">" = solo los hijos directos: cada BuildCard ocupa un tercio */
+  .home-builds > * {
+    width: calc(33.333% - 11px);
+  }
+}
