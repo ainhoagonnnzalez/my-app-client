@@ -1,6 +1,7 @@
 import { useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AuthContext } from "../context/auth.context";
+import "./Navbar.css";
 
 function Navbar() {
   const { loggedUser, authenticateUser } = useContext(AuthContext);
@@ -13,23 +14,34 @@ function Navbar() {
   };
 
   return (
-    <nav>
-      <Link to="/">PATINA</Link>
-      <Link to="/gallery">Galería</Link>
+    <nav className="navbar">
+      <Link to="/" className="navbar-logo">PATINA</Link>
 
-      {loggedUser ? (
-        <>
-          <Link to="/builds/new">Nueva build</Link>
-          <Link to="/my-builds">Mis builds</Link>
-          <span>Hola, {loggedUser.username}</span>
-          <button onClick={handleLogout}>Cerrar sesión</button>
-        </>
-      ) : (
-        <>
-          <Link to="/login">Login</Link>
-          <Link to="/signup">Signup</Link>
-        </>
-      )}
+      <div className="navbar-links">
+        <Link to="/gallery">Galería</Link>
+        {loggedUser && (
+          <>
+            <Link to="/builds/new">Nueva build</Link>
+            <Link to="/my-builds">Mis builds</Link>
+          </>
+        )}
+      </div>
+
+      <div className="navbar-usuario">
+        {loggedUser ? (
+          <>
+            <span>Hola, {loggedUser.username}</span>
+            <button className="btn-secundario" onClick={handleLogout}>
+              Cerrar sesión
+            </button>
+          </>
+        ) : (
+          <>
+            <Link to="/login">Login</Link>
+            <Link to="/signup" className="navbar-signup">Signup</Link>
+          </>
+        )}
+      </div>
     </nav>
   );
 }

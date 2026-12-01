@@ -1,0 +1,205 @@
+/* ========== ESCENA DEL COCHE ========== */
+.config-escena {
+  position: relative;
+  overflow: hidden;              /* lo que sobresale con el zoom no se ve */
+  padding: 40px 16px 20px;
+  display: flex;
+  justify-content: center;
+}
+
+/* Nombre gigante y claro detrás del coche */
+.config-fondo-nombre {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -60%);
+  font-family: var(--fuente-titulos);
+  font-size: 3rem;
+  color: var(--color-borde);
+  white-space: nowrap;
+  margin: 0;
+}
+
+/* Caja de las dos fotos */
+.config-coche {
+  position: relative;            /* para que la foto de abajo se coloque dentro */
+  width: 100%;
+  max-width: 900px;
+  transition: transform 0.8s ease;
+  transform-origin: 16% 78%;     /* punto de la rueda delantera */
+}
+
+/* ZOOM A LA RUEDA */
+.config-coche.zoom-rueda {
+  transform: scale(2.2) translateX(15%);
+}
+
+/* Foto de abajo: el color anterior */
+.coche-anterior {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  filter: drop-shadow(0 20px 15px rgba(28, 27, 25, 0.15));
+}
+
+/* Foto de arriba: el color nuevo, que aparece con el círculo */
+.coche-actual {
+  position: relative;
+  width: 100%;
+  filter: drop-shadow(0 20px 15px rgba(28, 27, 25, 0.15));
+  animation: revelar 0.9s ease-out;
+}
+
+@keyframes revelar {
+  from {
+    clip-path: circle(0% at 50% 50%);
+  }
+  to {
+    clip-path: circle(75% at 50% 50%);
+  }
+}
+
+/* ========== CABECERA ========== */
+.config-cabecera {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 0;
+}
+
+.config-cabecera p {
+  margin-bottom: 4px;
+}
+
+.config-precio-numero {
+  font-family: var(--fuente-titulos);
+  font-size: 1.6rem;
+}
+
+/* ========== TARJETAS ========== */
+.config-tarjetas {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 0;
+}
+
+/* Pestañas de categorías */
+.config-pestanas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.pestana {
+  background-color: transparent;
+  color: var(--color-texto-suave);
+  border: 1px solid var(--color-borde);
+  padding: 6px 14px;
+  font-size: 0.8rem;
+}
+
+.pestana:hover {
+  background-color: transparent;
+  color: var(--color-texto);
+  border-color: var(--color-texto);
+}
+
+.pestana-activa,
+.pestana-activa:hover {
+  background-color: var(--color-texto);
+  color: var(--color-superficie);
+  border-color: var(--color-texto);
+}
+
+/* Lista de opciones */
+.config-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.opcion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  background-color: var(--color-superficie);
+  color: var(--color-texto);
+  border: 1px solid var(--color-borde);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-weight: 400;
+}
+
+.opcion:hover {
+  background-color: var(--color-superficie);
+  color: var(--color-texto);
+  border-color: var(--color-texto);
+}
+
+.opcion-activa {
+  border: 2px solid var(--color-texto);
+}
+
+.opcion-nombre {
+  flex: 1;                       /* ocupa el espacio libre y empuja el precio a la derecha */
+}
+
+/* Circulito de color en las pinturas */
+.muestra-color {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--color-borde);
+  flex-shrink: 0;
+}
+
+.config-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-texto);
+}
+
+.mensaje-error {
+  padding-left: 18px;
+}
+
+/* ========== PANTALLAS GRANDES ========== */
+@media (min-width: 768px) {
+  .config-escena {
+    padding: 60px 32px 30px;
+  }
+
+  .config-fondo-nombre {
+    font-size: 7rem;
+  }
+
+  .config-cabecera {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .config-precio {
+    text-align: right;
+  }
+
+  /* Tarjetas de dos en dos */
+  .config-tarjetas {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .config-tarjetas .tarjeta {
+    width: calc(50% - 8px);      /* la mitad menos la mitad del gap */
+  }
+}
+/* Michroma no tiene el símbolo €, así que usamos la fuente del texto */
+.moneda {
+  font-family: var(--fuente-texto);
+}

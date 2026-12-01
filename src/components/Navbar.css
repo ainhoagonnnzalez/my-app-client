@@ -1,0 +1,68 @@
+/* Barra completa: Flexbox para repartir los 3 bloques */
+.navbar {
+  display: flex;
+  flex-wrap: wrap;               /* en móvil, los bloques bajan de línea si no caben */
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border-bottom: 1px solid var(--color-borde);
+}
+
+/* Logo con la fuente ancha y letras separadas */
+.navbar-logo {
+  font-family: var(--fuente-titulos);
+  font-size: 1.2rem;
+  letter-spacing: 0.25em;
+}
+
+/* Enlaces centrales: en móvil ocupan una fila entera debajo */
+.navbar-links {
+  order: 3;                      /* los manda al final, debajo del logo y el usuario */
+  width: 100%;
+  display: flex;
+  gap: 20px;
+  font-size: 0.9rem;
+}
+
+/* Zona de usuario */
+.navbar-usuario {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.85rem;
+}
+
+/* Botón de cerrar sesión, más pequeño que los normales */
+.navbar-usuario button {
+  padding: 6px 16px;
+  font-size: 0.8rem;
+}
+
+/* Signup con forma de botón negro */
+.navbar-signup {
+  background-color: var(--color-texto);
+  color: var(--color-superficie);
+  padding: 6px 16px;
+  border-radius: 999px;
+}
+
+.navbar-signup:hover {
+  color: var(--color-superficie);
+  opacity: 0.8;
+}
+
+/* Pantallas grandes: todo en una sola línea */
+@media (min-width: 768px) {
+  .navbar {
+    flex-wrap: nowrap;
+    padding: 20px 32px;
+  }
+
+  .navbar-links {
+    order: 0;                    /* vuelve a su sitio, en el centro */
+    width: auto;
+    justify-content: center;
+    gap: 32px;
+  }
+}
