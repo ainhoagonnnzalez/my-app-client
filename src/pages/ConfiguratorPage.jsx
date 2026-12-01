@@ -155,6 +155,9 @@ function ConfiguratorPage() {
   const chosenParts = parts.filter((part) => selectedIds.includes(part._id));
   const calculated = calculateBuild(car, chosenParts);
   const currentImage = getPaintImage(selectedParts.paint);
+  // Llanta elegida: si tiene imagen, la ponemos encima de las ruedas de la foto
+  const wheelPart = parts.find((part) => part._id === selectedParts.wheels);
+  const wheelImage = wheelPart && wheelPart.image ? wheelPart.image : null;
   const categoryParts = parts.filter(
     (part) => part.category === activeCategory,
   );
@@ -181,6 +184,22 @@ function ConfiguratorPage() {
             alt={`${car.brand} ${car.model}`}
             className="coche-actual"
           />
+          {wheelImage && (
+            <>
+              <img
+                key={`delantera-${wheelImage}`}
+                src={wheelImage}
+                alt=""
+                className="llanta llanta-delantera"
+              />
+              <img
+                key={`trasera-${wheelImage}`}
+                src={wheelImage}
+                alt=""
+                className="llanta llanta-trasera"
+              />
+            </>
+          )}
         </div>
       </section>
 

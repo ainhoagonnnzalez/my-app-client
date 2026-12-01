@@ -57,6 +57,8 @@ function BuildDetailPage() {
 
   // ---------- BUILD ----------
   const handleDeleteBuild = async () => {
+    const confirmed = window.confirm("Are you sure you want to delete?");
+    if (!confirmed) return;
     try {
       await service.delete(`/builds/${buildId}`);
       navigate("/my-builds");
@@ -70,6 +72,7 @@ function BuildDetailPage() {
   const handleCreateComment = async (event) => {
     event.preventDefault();
     if (newComment.trim() === "") return; // no mandamos comentarios vacíos
+    
 
     try {
       await service.post("/comments", { text: newComment, build: buildId });
@@ -101,6 +104,8 @@ function BuildDetailPage() {
   };
 
   const handleDeleteComment = async (commentId) => {
+    const confirmed = window.confirm("Are you sure you want to delete?");
+    if (!confirmed) return;
     try {
       await service.delete(`/comments/${commentId}`);
       getComments();

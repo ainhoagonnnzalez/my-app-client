@@ -25,6 +25,8 @@ function MyBuildsPage() {
   };
 
   const handleDelete = async (buildId) => {
+    const confirmed = window.confirm("Are you sure you want to delete?");
+    if (!confirmed) return;
     try {
       await service.delete(`/builds/${buildId}`);
       getMyBuilds(); // volvemos a pedir la lista para que desaparezca la borrada

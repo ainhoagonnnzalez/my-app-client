@@ -1,17 +1,14 @@
 import { Link } from "react-router-dom";
+import CarImage from "./CarImage";
 import "./BuildCard.css";
 
 function BuildCard(props) {
   const { build } = props;
 
-  // Buscamos la pintura entre las piezas para saber qué foto mostrar
-  const paint = build.parts.find((part) => part.category === "paint");
-  const image = paint && paint.image ? paint.image : "/images/cars/mustang-rojo.webp";
-
   return (
     <Link to={`/builds/${build._id}`} className="build-card">
       <div className="build-card-imagen">
-        <img src={image} alt={build.name} />
+        <CarImage parts={build.parts} alt={build.name} />
       </div>
 
       <div className="build-card-info">
