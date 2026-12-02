@@ -8,6 +8,7 @@ function ProfilePage() {
   const [builds, setBuilds] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadError, setUploadError] = useState("");
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -32,6 +33,18 @@ function ProfilePage() {
     const file = event.target.files[0];
     if (!file) return;
 
+    // Comprobamos el formato y el tamaño antes de enviarla
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+    if (!allowedTypes.includes(file.type)) {
+      setUploadError("Formato no válido. Usa una imagen JPG, PNG o WEBP.");
+      return;
+    }
+    if (file.size > 3 * 1024 * 1024) {
+      setUploadError("La imagen es demasiado grande (máximo 3 MB).");
+      return;
+    }
+
+    setUploadError("");
     setIsUploading(true);
 
     try {
@@ -46,12 +59,12 @@ function ProfilePage() {
       });
 
       setUser(userResponse.data);
-      setIsUploading(false);
     } catch (error) {
       console.log(error);
-      setIsUploading(false);
-      navigate("/error");
+      setUploadError("No se ha podido subir la imagen. Prueba con otra.");
     }
+
+    setIsUploading(false);
   };
 
   if (isLoading) {
@@ -87,11 +100,13 @@ function ProfilePage() {
             {isUploading ? "Subiendo..." : "Cambiar foto"}
             <input
               type="file"
-              accept="image/*"
+              accept="image/jpeg, image/png, image/webp"
               onChange={handleAvatarChange}
               disabled={isUploading}
             />
           </label>
+
+          {uploadError && <p className="mensaje-error">{uploadError}</p>}
         </div>
       </section>
 
