@@ -1,0 +1,33 @@
+/* La sección es muy alta: el scroll por ella controla el vídeo */
+.scroll-video {
+  height: 300vh;
+}
+
+/* Lo de dentro se queda fijo en pantalla mientras bajas */
+.scroll-video-fijo {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  overflow: hidden;
+}
+
+.scroll-video-fijo h1 {
+  font-size: 3rem;
+  letter-spacing: 0.25em;
+}
+
+.scroll-video-fijo video {
+  width: 100%;
+  max-width: 1100px;
+}
+
+@media (min-width: 768px) {
+  .scroll-video-fijo h1 {
+    font-size: 6rem;
+  }
+}

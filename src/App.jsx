@@ -1,6 +1,7 @@
 import { Routes, Route } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
+import Private from "./components/Private";
 
 import HomePage from "./pages/HomePage";
 import SignupPage from "./pages/SignupPage";
@@ -11,6 +12,7 @@ import ConfiguratorPage from "./pages/ConfiguratorPage";
 import MyBuildsPage from "./pages/MyBuildsPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import ErrorPage from "./pages/ErrorPage";
+import ProfilePage from "./pages/ProfilePage";
 
 function App() {
   return (
@@ -18,14 +20,20 @@ function App() {
       <Navbar />
 
       <Routes>
+        {/* Públicas */}
         <Route path="/" element={<HomePage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/gallery" element={<GalleryPage />} />
-        <Route path="/builds/new" element={<ConfiguratorPage />} />
         <Route path="/builds/:buildId" element={<BuildDetailPage />} />
-        <Route path="/builds/:buildId/edit" element={<ConfiguratorPage />} />
-        <Route path="/my-builds" element={<MyBuildsPage />} />
+
+        {/* Privadas: solo con sesión iniciada */}
+        <Route path="/builds/new" element={<Private><ConfiguratorPage /></Private>} />
+        <Route path="/builds/:buildId/edit" element={<Private><ConfiguratorPage /></Private>} />
+        <Route path="/my-builds" element={<Private><MyBuildsPage /></Private>} />
+        <Route path="/profile" element={<Private><ProfilePage /></Private>} />
+
+        {/* Errores */}
         <Route path="/error" element={<ErrorPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

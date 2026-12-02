@@ -1,0 +1,36 @@
+/* La portada ocupa toda la pantalla, menos el Navbar */
+.intro-video {
+  position: relative;            /* para colocar el vídeo y el título dentro */
+  height: calc(100vh - 80px);
+  overflow: hidden;
+}
+
+/* El vídeo llena toda la sección */
+.intro-video video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  /* Difumina los bordes del vídeo para que se funda con la página */
+  -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 60%, black 65%, transparent 100%);
+  mask-image: radial-gradient(ellipse 60% 55% at 50% 60%, black 65%, transparent 100%);
+}
+
+/* El título encima del vídeo, en la parte de arriba */
+.intro-video h1 {
+  position: absolute;
+  top: 8%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 2.6rem;
+  letter-spacing: 0.25em;
+  margin: 0;
+}
+
+@media (min-width: 768px) {
+  .intro-video h1 {
+    font-size: 5.5rem;
+  }
+}

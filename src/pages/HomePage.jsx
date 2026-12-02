@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import service from "../services/index.services";
 import BuildCard from "../components/BuildCard";
+import IntroVideo from "../components/IntroVideo";
 import "./HomePage.css";
 
 function HomePage() {
@@ -26,10 +27,12 @@ function HomePage() {
 
   return (
     <div className="home">
-      {/* PORTADA */}
+      {/* PORTADA: el vídeo que avanza con el scroll */}
+      <IntroVideo />
+
+      {/* Lo que aparece al terminar la animación */}
       <section className="home-hero">
         <p className="texto-suave">Configurador de coches clásicos</p>
-        <h1>PATINA</h1>
         <p className="home-intro">
           Restaura o modifica un clásico pieza a pieza y descubre cómo cambian su
           rendimiento, su originalidad y su valor.
@@ -39,12 +42,6 @@ function HomePage() {
           <Link to="/builds/new" className="boton-link">Empieza tu build</Link>
           <Link to="/gallery" className="boton-link boton-link-claro">Ver la galería</Link>
         </div>
-
-        <img
-          src="/images/cars/mustang-rojo.webp"
-          alt="Ford Mustang Fastback rojo"
-          className="home-coche"
-        />
       </section>
 
       {/* EL DILEMA */}

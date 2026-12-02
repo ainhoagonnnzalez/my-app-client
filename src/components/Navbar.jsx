@@ -30,7 +30,7 @@ function Navbar() {
       <div className="navbar-usuario">
         {loggedUser ? (
           <>
-            <span>Hola, {loggedUser.username}</span>
+            <Link to="/profile">Hola, {loggedUser.username}</Link>
             <button className="btn-secundario" onClick={handleLogout}>
               Cerrar sesión
             </button>
