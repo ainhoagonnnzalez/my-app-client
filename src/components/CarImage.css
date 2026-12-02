@@ -1,4 +1,3 @@
-/* Caja del coche: las llantas se colocan dentro, en % */
 .coche-imagen {
   position: relative;
   width: 100%;
@@ -8,20 +7,9 @@
   width: 100%;
 }
 
+/* La posición (left, top, width) llega por props desde la base de datos */
 .coche-imagen-llanta {
   position: absolute;
   aspect-ratio: 1;
-}
-
-/* Mismas posiciones que en el configurador */
-.coche-imagen-delantera {
-  left: 11.37%;
-  top: 62.53%;
-  width: 9.07%;
-}
-
-.coche-imagen-trasera {
-  left: 75.07%;
-  top: 62.63%;
-  width: 8.6%;
+  transform: translate(-50%, -50%);   /* centra la llanta en su punto */
 }

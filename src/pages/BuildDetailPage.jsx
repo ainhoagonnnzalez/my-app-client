@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import service from "../services/index.services";
 import StatsChart from "../components/StatsChart";
 import { AuthContext } from "../context/auth.context";
+import CarImage from "../components/CarImage";
 import "./BuildDetailPage.css";
 
 // Nombre en español de cada categoría de pieza
@@ -122,16 +123,16 @@ function BuildDetailPage() {
   // Datos que calculamos una vez cargada la build
   const isOwner = loggedUser && build.owner._id === loggedUser._id;
   const isAdmin = loggedUser && loggedUser.role === "admin";
-  const paint = build.parts.find((part) => part.category === "paint");
-  const image = paint && paint.image ? paint.image : "/images/cars/mustang-rojo.webp";
+
 
   return (
     <div className="detalle">
       {/* ESCENA */}
       <section className="detalle-escena">
         <p className="detalle-fondo-nombre">{build.car.model}</p>
-        <img src={image} alt={build.name} className="detalle-coche" />
-      </section>
+        <div className="detalle-coche">
+          <CarImage car={build.car} parts={build.parts} alt={build.name} />
+        </div>      </section>
 
       {/* CABECERA */}
       <section className="contenedor detalle-cabecera">

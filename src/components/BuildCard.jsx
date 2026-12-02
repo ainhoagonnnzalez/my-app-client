@@ -8,7 +8,7 @@ function BuildCard(props) {
   return (
     <Link to={`/builds/${build._id}`} className="build-card">
       <div className="build-card-imagen">
-        <CarImage parts={build.parts} alt={build.name} />
+        <CarImage car={build.car} parts={build.parts} alt={build.name} />
       </div>
 
       <div className="build-card-info">

@@ -14,23 +14,30 @@ const categories = [
   { key: "suspension", label: "Suspensión" },
 ];
 
-// Foto que se usa si una pintura no tiene imagen
-const defaultImage = "/images/cars/mustang-rojo.png";
+// Convierte la posición guardada en la base de datos en estilos CSS
+function wheelStyle(position) {
+  return {
+    left: `${position.x}%`,
+    top: `${position.y}%`,
+    width: `${position.width}%`,
+  };
+}
 
 function ConfiguratorPage() {
   const { buildId } = useParams();
   const navigate = useNavigate();
   const { loggedUser } = useContext(AuthContext);
 
-  const [car, setCar] = useState(null);
+  const [cars, setCars] = useState([]);                 // todos los coches (para elegir)
+  const [car, setCar] = useState(null);                 // el coche que estás configurando
   const [parts, setParts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedParts, setSelectedParts] = useState({});
   const [name, setName] = useState("");
   const [isPublic, setIsPublic] = useState(true);
   const [errors, setErrors] = useState([]);
-  const [activeCategory, setActiveCategory] = useState("paint"); // pestaña abierta
-  const [previousImage, setPreviousImage] = useState(null); // foto de abajo
+  const [activeCategory, setActiveCategory] = useState("paint");
+  const [previousImage, setPreviousImage] = useState(null);
 
   const isEditing = buildId !== undefined;
 
@@ -41,8 +48,6 @@ function ConfiguratorPage() {
   const getData = async () => {
     try {
       setIsLoading(true);
-      let baseCar;
-      let buildParts = [];
 
       if (isEditing) {
         const buildResponse = await service.get(`/builds/${buildId}`);
@@ -53,42 +58,17 @@ function ConfiguratorPage() {
           return;
         }
 
-        baseCar = build.car;
-        buildParts = build.parts;
         setName(build.name);
         setIsPublic(build.isPublic);
+        await loadCar(build.car, build.parts);
       } else {
         const carsResponse = await service.get("/cars");
-        baseCar = carsResponse.data[0];
+        setCars(carsResponse.data);
         setName("");
         setIsPublic(true);
+        await loadCar(carsResponse.data[0], null);
       }
 
-      const partsResponse = await service.get(`/cars/${baseCar._id}/parts`);
-      const allParts = partsResponse.data;
-
-      const initialSelection = {};
-      if (isEditing) {
-        buildParts.forEach((part) => {
-          initialSelection[part.category] = part._id;
-        });
-      } else {
-        categories.forEach((category) => {
-          const firstPart = allParts.find(
-            (part) => part.category === category.key,
-          );
-          if (firstPart) {
-            initialSelection[category.key] = firstPart._id;
-          }
-        });
-      }
-
-      setCar(baseCar);
-      setParts(allParts);
-      setSelectedParts(initialSelection);
-      setErrors([]);
-      setPreviousImage(null);
-      setActiveCategory("paint");
       setIsLoading(false);
     } catch (error) {
       console.log(error);
@@ -96,17 +76,54 @@ function ConfiguratorPage() {
     }
   };
 
-  // Busca la pintura por su id y devuelve su foto
+  // Carga las piezas de un coche y prepara la selección inicial
+  const loadCar = async (newCar, buildParts) => {
+    const partsResponse = await service.get(`/cars/${newCar._id}/parts`);
+    const allParts = partsResponse.data;
+
+    const initialSelection = {};
+    if (buildParts) {
+      // Editando: las piezas que ya tenía la build
+      buildParts.forEach((part) => {
+        initialSelection[part.category] = part._id;
+      });
+    } else {
+      // Nueva build: la primera pieza de cada categoría
+      categories.forEach((category) => {
+        const firstPart = allParts.find((part) => part.category === category.key);
+        if (firstPart) {
+          initialSelection[category.key] = firstPart._id;
+        }
+      });
+    }
+
+    setCar(newCar);
+    setParts(allParts);
+    setSelectedParts(initialSelection);
+    setErrors([]);
+    setPreviousImage(null);
+    setActiveCategory("paint");
+  };
+
+  const handleSelectCar = async (newCar) => {
+    if (newCar._id === car._id) return;
+
+    try {
+      await loadCar(newCar, null);
+    } catch (error) {
+      console.log(error);
+      navigate("/error");
+    }
+  };
+
+  // La foto se construye con el coche y el color de la pintura
   const getPaintImage = (paintId) => {
     const paint = parts.find((part) => part._id === paintId);
-    if (paint && paint.image) {
-      return paint.image;
-    }
-    return defaultImage;
+    const color = paint && paint.colorKey ? paint.colorKey : "rojo";
+    return `/images/cars/${car.slug}-${color}.webp`;
   };
 
   const handleSelectPart = (categoryKey, partId) => {
-    // Si cambiamos de pintura, la foto que se veía pasa a ser la de abajo
     if (categoryKey === "paint" && partId !== selectedParts.paint) {
       setPreviousImage(getPaintImage(selectedParts.paint));
     }
@@ -119,11 +136,7 @@ function ConfiguratorPage() {
 
     try {
       if (isEditing) {
-        await service.put(`/builds/${buildId}`, {
-          name,
-          parts: partIds,
-          isPublic,
-        });
+        await service.put(`/builds/${buildId}`, { name, parts: partIds, isPublic });
         navigate(`/builds/${buildId}`);
       } else {
         const response = await service.post("/builds", {
@@ -155,25 +168,38 @@ function ConfiguratorPage() {
   const chosenParts = parts.filter((part) => selectedIds.includes(part._id));
   const calculated = calculateBuild(car, chosenParts);
   const currentImage = getPaintImage(selectedParts.paint);
-  // Llanta elegida: si tiene imagen, la ponemos encima de las ruedas de la foto
+  const categoryParts = parts.filter((part) => part.category === activeCategory);
+
   const wheelPart = parts.find((part) => part._id === selectedParts.wheels);
   const wheelImage = wheelPart && wheelPart.image ? wheelPart.image : null;
-  const categoryParts = parts.filter(
-    (part) => part.category === activeCategory,
-  );
+
+  // El zoom se hace hacia la rueda delantera de cada coche
+  const frontWheel = car.wheelPositions ? car.wheelPositions.front : { x: 16, y: 78 };
 
   return (
     <div className="configurador">
-      {/* ESCENA: el coche grande */}
+      {/* SELECTOR DE COCHE (solo al crear) */}
+      {!isEditing && cars.length > 1 && (
+        <div className="config-coches">
+          {cars.map((oneCar) => (
+            <button
+              key={oneCar._id}
+              className={oneCar._id === car._id ? "pestana pestana-activa" : "pestana"}
+              onClick={() => handleSelectCar(oneCar)}
+            >
+              {oneCar.brand} {oneCar.model}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* ESCENA */}
       <section className="config-escena">
         <p className="config-fondo-nombre">{car.model}</p>
 
         <div
-          className={
-            activeCategory === "wheels"
-              ? "config-coche zoom-rueda"
-              : "config-coche"
-          }
+          className={activeCategory === "wheels" ? "config-coche zoom-rueda" : "config-coche"}
+          style={{ transformOrigin: `${frontWheel.x}% ${frontWheel.y}%` }}
         >
           {previousImage && (
             <img src={previousImage} alt="" className="coche-anterior" />
@@ -184,65 +210,43 @@ function ConfiguratorPage() {
             alt={`${car.brand} ${car.model}`}
             className="coche-actual"
           />
-          {wheelImage && (
+
+          {wheelImage && car.wheelPositions && (
             <>
-              <img
-                key={`delantera-${wheelImage}`}
-                src={wheelImage}
-                alt=""
-                className="llanta llanta-delantera"
-              />
-              <img
-                key={`trasera-${wheelImage}`}
-                src={wheelImage}
-                alt=""
-                className="llanta llanta-trasera"
-              />
+              <img key={`delantera-${wheelImage}`} src={wheelImage} alt="" className="llanta" style={wheelStyle(car.wheelPositions.front)} />
+              <img key={`trasera-${wheelImage}`} src={wheelImage} alt="" className="llanta" style={wheelStyle(car.wheelPositions.rear)} />
             </>
           )}
         </div>
       </section>
 
-      {/* CABECERA: nombre del coche y precio */}
+      {/* CABECERA */}
       <section className="config-cabecera contenedor">
         <div>
+          <p className="texto-suave">{isEditing ? "Editando build" : "Nueva build"}</p>
+          <h1>{car.brand} {car.model}</h1>
           <p className="texto-suave">
-            {isEditing ? "Editando build" : "Nueva build"}
-          </p>
-          <h1>
-            {car.brand} {car.model}
-          </h1>
-          <p className="texto-suave">
-            {car.year} · {calculated.type === "purist" ? "Purista" : "Restomod"}{" "}
-            · Originalidad {calculated.originality}%
+            {car.year} · {calculated.type === "purist" ? "Purista" : "Restomod"} · Originalidad {calculated.originality}%
           </p>
         </div>
 
         <div className="config-precio">
           <p className="texto-suave">Valor estimado</p>
           <p className="config-precio-numero">
-            {calculated.estimatedValue.toLocaleString("es-ES")}{" "}
-            <span className="moneda">€</span>
-          </p>{" "}
-          <p className="texto-suave">
-            Inversión: {calculated.totalPrice.toLocaleString("es-ES")} €
+            {calculated.estimatedValue.toLocaleString("es-ES")} <span className="moneda">€</span>
           </p>
+          <p className="texto-suave">Inversión: {calculated.totalPrice.toLocaleString("es-ES")} €</p>
         </div>
       </section>
 
       {/* TARJETAS */}
       <section className="config-tarjetas contenedor">
-        {/* Opciones con pestañas */}
         <div className="tarjeta">
           <div className="config-pestanas">
             {categories.map((category) => (
               <button
                 key={category.key}
-                className={
-                  activeCategory === category.key
-                    ? "pestana pestana-activa"
-                    : "pestana"
-                }
+                className={activeCategory === category.key ? "pestana pestana-activa" : "pestana"}
                 onClick={() => setActiveCategory(category.key)}
               >
                 {category.label}
@@ -254,31 +258,21 @@ function ConfiguratorPage() {
             {categoryParts.map((part) => (
               <button
                 key={part._id}
-                className={
-                  selectedParts[activeCategory] === part._id
-                    ? "opcion opcion-activa"
-                    : "opcion"
-                }
+                className={selectedParts[activeCategory] === part._id ? "opcion opcion-activa" : "opcion"}
                 onClick={() => handleSelectPart(activeCategory, part._id)}
               >
                 {activeCategory === "paint" && (
-                  <span
-                    className="muestra-color"
-                    style={{ backgroundColor: part.svgValue }}
-                  ></span>
+                  <span className="muestra-color" style={{ backgroundColor: part.svgValue }}></span>
                 )}
                 <span className="opcion-nombre">{part.name}</span>
                 <span className="texto-suave">
-                  {part.price === 0
-                    ? "De serie"
-                    : `${part.price.toLocaleString("es-ES")} €`}
+                  {part.price === 0 ? "De serie" : `${part.price.toLocaleString("es-ES")} €`}
                 </span>
               </button>
             ))}
           </div>
         </div>
 
-        {/* Ficha técnica */}
         <div className="tarjeta">
           <h3>Ficha técnica</h3>
           <table>
@@ -314,13 +308,11 @@ function ConfiguratorPage() {
           </table>
         </div>
 
-        {/* Gráfico */}
         <div className="tarjeta">
           <h3>Original vs tu build</h3>
           <StatsChart original={car.baseStats} build={calculated.stats} />
         </div>
 
-        {/* Guardar */}
         <div className="tarjeta">
           <h3>Guardar build</h3>
           <form onSubmit={handleSave}>
@@ -350,9 +342,7 @@ function ConfiguratorPage() {
               </ul>
             )}
 
-            <button type="submit">
-              {isEditing ? "Guardar cambios" : "Guardar build"}
-            </button>
+            <button type="submit">{isEditing ? "Guardar cambios" : "Guardar build"}</button>
           </form>
         </div>
       </section>

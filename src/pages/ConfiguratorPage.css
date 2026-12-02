@@ -204,34 +204,32 @@
   font-family: var(--fuente-texto);
 }
 
+/* ========== SELECTOR DE COCHE ========== */
+.config-coches {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px 16px 0;
+}
+
 /* ========== LLANTAS ENCIMA DE LAS RUEDAS ========== */
+/* La posición (left, top, width) llega por props desde la base de datos */
 .llanta {
   position: absolute;
-  aspect-ratio: 1;               /* siempre redonda: alto = ancho */
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
   animation: girar 0.8s ease-out;
 }
 
-/* Posición de cada rueda dentro de la foto (en %) */
-.llanta-delantera {
-  left: 11.37%;
-  top: 62.53%;
-  width: 9.07%;
-}
-
-.llanta-trasera {
-  left: 75.07%;
-  top: 62.63%;
-  width: 8.6%;
-}
-
-/* Al cambiar de llanta, la nueva entra girando */
+/* El translate se repite en la animación; si no, la llanta se movería */
 @keyframes girar {
   from {
-    transform: rotate(-180deg);
+    transform: translate(-50%, -50%) rotate(-180deg);
     opacity: 0;
   }
   to {
-    transform: rotate(0deg);
+    transform: translate(-50%, -50%) rotate(0deg);
     opacity: 1;
   }
 }
