@@ -8,7 +8,7 @@
   margin: 16px;
   border-radius: var(--radio);
   /* Estudio: foco gris en el centro, igual que en el configurador */
-  background: radial-gradient(ellipse 70% 65% at 50% 55%, #5a5a62 0%, #34343a 45%, #1a1a1e 100%);
+    background: radial-gradient(ellipse 70% 65% at 50% 55%, #6a6b72 0%, #45474c 45%, #2e3034 100%);
 }
 .detalle-fondo-nombre {
   position: absolute;

@@ -6,11 +6,11 @@
 
 /* Variables: si cambias un color aquí, cambia en toda la web */
 :root {
-  --color-fondo: #0d0d0f;        /* casi negro */
-  --color-superficie: #17171b;   /* tarjetas, gris muy oscuro */
+   --color-fondo: #2e3034;        /* gris antracita */
+  --color-superficie: #393b40;   /* tarjetas, un poco más claras */
   --color-texto: #f2efe9;        /* blanco roto */
-  --color-texto-suave: #8d8a93;  /* gris para textos secundarios */
-  --color-borde: #2a2a30;        /* líneas finas */
+  --color-texto-suave: #a5a3a0;  /* gris claro para textos secundarios */
+  --color-borde: #4a4c52;              /* líneas finas */
   --color-acento: #ff6a13;       /* naranja Supra */
   --color-error: #ff4d4d;
 
@@ -18,7 +18,7 @@
   --fuente-texto: "Inter", sans-serif;
 
   --radio: 14px;
-  --sombra: 0 4px 24px rgba(0, 0, 0, 0.5);
+  --sombra: 0 4px 20px rgba(0, 0, 0, 0.25);
 }
 
 * {
