@@ -87,7 +87,7 @@ function ConfiguratorPage() {
       buildParts.forEach((part) => {
         initialSelection[part.category] = part._id;
       });
-    } else {
+        } else {
       // Nueva build: la primera pieza de cada categoría
       categories.forEach((category) => {
         const firstPart = allParts.find((part) => part.category === category.key);
@@ -95,6 +95,12 @@ function ConfiguratorPage() {
           initialSelection[category.key] = firstPart._id;
         }
       });
+
+      // Si el coche tiene una pintura por defecto, empezamos con esa
+      const defaultPaint = allParts.find((part) => part._id === newCar.defaultPaint);
+      if (defaultPaint) {
+        initialSelection.paint = defaultPaint._id;
+      }
     }
 
     setCar(newCar);
