@@ -13,6 +13,7 @@ import MyBuildsPage from "./pages/MyBuildsPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import ErrorPage from "./pages/ErrorPage";
 import ProfilePage from "./pages/ProfilePage";
+import PaymentSuccess from "./pages/PaymentSuccess";
 
 function App() {
   return (
@@ -32,6 +33,7 @@ function App() {
         <Route path="/builds/:buildId/edit" element={<Private><ConfiguratorPage /></Private>} />
         <Route path="/my-builds" element={<Private><MyBuildsPage /></Private>} />
         <Route path="/profile" element={<Private><ProfilePage /></Private>} />
+        <Route path="/payment-success" element={<Private><PaymentSuccess /></Private>} />
 
         {/* Errores */}
         <Route path="/error" element={<ErrorPage />} />

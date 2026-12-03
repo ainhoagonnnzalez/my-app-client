@@ -5,6 +5,7 @@ import StatsChart from "../components/StatsChart";
 import { AuthContext } from "../context/auth.context";
 import CarImage from "../components/CarImage";
 import "./BuildDetailPage.css";
+import PaymentIntent from "../components/PaymentIntent";
 
 // Nombre en español de cada categoría de pieza
 const categoryLabels = {
@@ -30,6 +31,7 @@ function BuildDetailPage() {
   const [newComment, setNewComment] = useState("");
   const [editingCommentId, setEditingCommentId] = useState(null);
   const [editingText, setEditingText] = useState("");
+  const [showPaymentIntent, setShowPaymentIntent] = useState(false);
 
   useEffect(() => {
     getData();
@@ -168,6 +170,23 @@ function BuildDetailPage() {
             Borrar
           </button>
         </div>
+      )}
+
+            {/* RESERVA EN EL TALLER (solo el dueño) */}
+      {isOwner && (
+        <section className="contenedor">
+          <div className="tarjeta">
+            <h3>¿Quieres hacerla realidad?</h3>
+            <p className="texto-suave">
+              Reserva una cita en el taller con una señal de 50 €.
+            </p>
+            {showPaymentIntent === false ? (
+              <button onClick={() => setShowPaymentIntent(true)}>Reservar cita en el taller</button>
+            ) : (
+              <PaymentIntent buildId={build._id} />
+            )}
+          </div>
+        </section>
       )}
 
       {/* TARJETAS */}
