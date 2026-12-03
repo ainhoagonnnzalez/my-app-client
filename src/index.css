@@ -1,36 +1,32 @@
+/* ============================================
+   PATINA · Estilos generales (tema nocturno)
+   ============================================ */
 
-
-/* 1. Tipografías de Google Fonts
-   - Michroma: ancha, para el logo y los títulos grandes
-   - Inter: limpia y fácil de leer, para el resto */
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Michroma&display=swap");
 
-/* 2. Variables: si cambias un color aquí, cambia en toda la web */
+/* Variables: si cambias un color aquí, cambia en toda la web */
 :root {
-  --color-fondo: #efeae2;        /* beige de fondo */
-  --color-superficie: #faf8f4;   /* tarjetas, casi blanco */
-  --color-texto: #1c1b19;        /* casi negro */
-  --color-texto-suave: #7a746b;  /* gris cálido para textos secundarios */
-  --color-borde: #ddd5c8;        /* líneas finas */
-  --color-acento: #8c2f39;       /* burdeos, solo para pequeños detalles */
-  --color-error: #b3202a;
+  --color-fondo: #0d0d0f;        /* casi negro */
+  --color-superficie: #17171b;   /* tarjetas, gris muy oscuro */
+  --color-texto: #f2efe9;        /* blanco roto */
+  --color-texto-suave: #8d8a93;  /* gris para textos secundarios */
+  --color-borde: #2a2a30;        /* líneas finas */
+  --color-acento: #ff6a13;       /* naranja Supra */
+  --color-error: #ff4d4d;
 
   --fuente-titulos: "Michroma", sans-serif;
   --fuente-texto: "Inter", sans-serif;
 
-  --radio: 14px;                 /* esquinas redondeadas */
-  --sombra: 0 4px 20px rgba(28, 27, 25, 0.06);
+  --radio: 14px;
+  --sombra: 0 4px 24px rgba(0, 0, 0, 0.5);
 }
 
-/* 3. Reset: quita márgenes por defecto y hace que el padding
-   no aumente el tamaño de las cajas */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
-/* 4. Base */
 body {
   background-color: var(--color-fondo);
   color: var(--color-texto);
@@ -44,7 +40,7 @@ img {
   display: block;
 }
 
-/* 5. Títulos */
+/* Títulos */
 h1,
 h2,
 h3 {
@@ -72,47 +68,81 @@ p {
   margin-bottom: 12px;
 }
 
-/* 6. Enlaces */
+/* Enlaces */
 a {
   color: var(--color-texto);
   text-decoration: none;
+  transition: color 0.2s;
 }
 
 a:hover {
   color: var(--color-acento);
 }
 
-/* 7. Botones: negros y redondeados, como "Contact Dealer" de la foto */
+/* Botones: naranja, con un brillo suave al pasar el ratón */
 button {
   font-family: var(--fuente-texto);
   font-size: 0.9rem;
-  font-weight: 500;
-  background-color: var(--color-texto);
-  color: var(--color-superficie);
-  border: 1px solid var(--color-texto);
+  font-weight: 600;
+  background-color: var(--color-acento);
+  color: var(--color-fondo);
+  border: 1px solid var(--color-acento);
   border-radius: 999px;
   padding: 10px 22px;
   cursor: pointer;
-  transition: background-color 0.2s, color 0.2s;
+  transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
 button:hover {
   background-color: transparent;
-  color: var(--color-texto);
+  color: var(--color-acento);
+  box-shadow: 0 0 18px rgba(255, 106, 19, 0.35);
 }
 
-/* Botón secundario: borde fino sin relleno */
+/* Botón secundario: solo borde */
 .btn-secundario {
   background-color: transparent;
   color: var(--color-texto);
+  border-color: var(--color-borde);
 }
 
 .btn-secundario:hover {
-  background-color: var(--color-texto);
-  color: var(--color-superficie);
+  color: var(--color-acento);
+  border-color: var(--color-acento);
 }
 
-/* 8. Formularios */
+/* Links que parecen botones */
+.boton-link {
+  display: inline-block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background-color: var(--color-acento);
+  color: var(--color-fondo);
+  border: 1px solid var(--color-acento);
+  border-radius: 999px;
+  padding: 10px 22px;
+  transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.boton-link:hover {
+  background-color: transparent;
+  color: var(--color-acento);
+  box-shadow: 0 0 18px rgba(255, 106, 19, 0.35);
+}
+
+.boton-link-claro {
+  background-color: transparent;
+  color: var(--color-texto);
+  border-color: var(--color-borde);
+}
+
+.boton-link-claro:hover {
+  color: var(--color-acento);
+  border-color: var(--color-acento);
+  box-shadow: none;
+}
+
+/* Formularios */
 form {
   display: flex;
   flex-direction: column;
@@ -130,7 +160,7 @@ select {
   width: 100%;
   font-family: var(--fuente-texto);
   font-size: 0.95rem;
-  background-color: var(--color-superficie);
+  background-color: var(--color-fondo);
   color: var(--color-texto);
   border: 1px solid var(--color-borde);
   border-radius: 10px;
@@ -141,14 +171,15 @@ input:focus,
 textarea:focus,
 select:focus {
   outline: none;
-  border-color: var(--color-texto);
+  border-color: var(--color-acento);
 }
 
 input[type="checkbox"] {
   width: auto;
+  accent-color: var(--color-acento);
 }
 
-/* 9. Tablas (la ficha técnica) */
+/* Tablas */
 table {
   width: 100%;
   border-collapse: collapse;
@@ -167,24 +198,21 @@ th {
   font-weight: 400;
 }
 
-/* 10. Clases reutilizables */
-
-/* Centra el contenido y le da aire a los lados */
+/* Clases reutilizables */
 .contenedor {
   max-width: 1200px;
   margin: 0 auto;
   padding: 24px 16px;
 }
 
-/* Tarjeta blanca como las de Power / Colors / Wheels de la foto */
 .tarjeta {
   background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
   border-radius: var(--radio);
   box-shadow: var(--sombra);
   padding: 20px;
 }
 
-/* Texto pequeño y gris, por ejemplo "Customization" encima del nombre */
 .texto-suave {
   color: var(--color-texto-suave);
   font-size: 0.85rem;
@@ -194,35 +222,7 @@ th {
   color: var(--color-error);
   font-size: 0.9rem;
 }
-/* Links que parecen botones */
-.boton-link {
-  display: inline-block;
-  font-size: 0.9rem;
-  font-weight: 500;
-  background-color: var(--color-texto);
-  color: var(--color-superficie);
-  border: 1px solid var(--color-texto);
-  border-radius: 999px;
-  padding: 10px 22px;
-  transition: background-color 0.2s, color 0.2s;
-}
 
-.boton-link:hover {
-  background-color: transparent;
-  color: var(--color-texto);
-}
-
-/* Versión clara: solo borde */
-.boton-link-claro {
-  background-color: transparent;
-  color: var(--color-texto);
-}
-
-.boton-link-claro:hover {
-  background-color: var(--color-texto);
-  color: var(--color-superficie);
-}
-/* 11. Pantallas grandes (tablet y ordenador) */
 @media (min-width: 768px) {
   body {
     font-size: 16px;

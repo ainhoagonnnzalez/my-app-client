@@ -4,6 +4,7 @@ import service from "../services/index.services";
 import BuildCard from "../components/BuildCard";
 import IntroVideo from "../components/IntroVideo";
 import "./HomePage.css";
+import StreetLegends from "../components/StreetLegends";
 
 function HomePage() {
   const [latestBuilds, setLatestBuilds] = useState([]);
@@ -67,6 +68,7 @@ function HomePage() {
           </div>
         </div>
       </section>
+            <StreetLegends />
 
       {/* ÚLTIMAS BUILDS */}
       <section className="contenedor">

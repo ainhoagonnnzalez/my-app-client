@@ -5,8 +5,11 @@
   display: flex;
   justify-content: center;
   padding: 40px 16px 20px;
+  margin: 16px;
+  border-radius: var(--radio);
+  /* Estudio: foco gris en el centro, igual que en el configurador */
+  background: radial-gradient(ellipse 70% 65% at 50% 55%, #5a5a62 0%, #34343a 45%, #1a1a1e 100%);
 }
-
 .detalle-fondo-nombre {
   position: absolute;
   top: 50%;
@@ -14,7 +17,7 @@
   transform: translate(-50%, -60%);
   font-family: var(--fuente-titulos);
   font-size: 3rem;
-  color: var(--color-borde);
+  color: rgba(255, 255, 255, 0.07);
   white-space: nowrap;
   margin: 0;
 }

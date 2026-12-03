@@ -1,12 +1,15 @@
 /* ========== ESCENA DEL COCHE ========== */
 .config-escena {
   position: relative;
-  overflow: hidden;              /* lo que sobresale con el zoom no se ve */
+  overflow: hidden;
   padding: 40px 16px 20px;
   display: flex;
   justify-content: center;
+  margin: 16px;
+  border-radius: var(--radio);
+  /* Estudio: gris claro en el centro (foco) que se oscurece hacia los bordes */
+  background: radial-gradient(ellipse 70% 65% at 50% 55%, #5a5a62 0%, #34343a 45%, #1a1a1e 100%);
 }
-
 /* Nombre gigante y claro detrás del coche */
 .config-fondo-nombre {
   position: absolute;
@@ -15,7 +18,7 @@
   transform: translate(-50%, -60%);
   font-family: var(--fuente-titulos);
   font-size: 3rem;
-  color: var(--color-borde);
+  color: rgba(255, 255, 255, 0.07);
   white-space: nowrap;
   margin: 0;
 }

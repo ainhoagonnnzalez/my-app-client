@@ -18,7 +18,7 @@
 
 /* Zona de la foto con un degradado beige suave */
 .build-card-imagen {
-  background: linear-gradient(#f4f0ea, #e6dfd4);
+    background: radial-gradient(ellipse 80% 70% at 50% 55%, #4a4a52 0%, #26262b 100%);
   padding: 24px 16px;
 }
 
@@ -60,12 +60,12 @@
 }
 
 .etiqueta-purista {
-  background-color: #e3ebe4;
-  color: #1b4d3e;
+  background-color: rgba(57, 211, 83, 0.12);
+  color: #39d353;
 }
 
 .etiqueta-restomod {
-  background-color: #f3e1e3;
+  background-color: rgba(255, 106, 19, 0.12);
   color: var(--color-acento);
 }
 
